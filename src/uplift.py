@@ -56,12 +56,13 @@ def uplift_by_decile(df: pd.DataFrame, uplift: np.ndarray, target: str, treatmen
     d = df[[target, treatment_flag]].copy()
     d["uplift"] = uplift
     d["decile"] = pd.qcut(d["uplift"].rank(method="first", ascending=False), 10, labels=range(1, 11))
+    rates = d.groupby(["decile", treatment_flag], observed=True)[target].mean().unstack(treatment_flag)
     g = d.groupby("decile", observed=True)
     out = pd.DataFrame(
         {
             "predicted_uplift": g["uplift"].mean(),
-            "rate_treated": g.apply(lambda x: x.loc[x[treatment_flag] == 1, target].mean()),
-            "rate_control": g.apply(lambda x: x.loc[x[treatment_flag] == 0, target].mean()),
+            "rate_treated": rates[1],
+            "rate_control": rates[0],
             "n": g.size(),
         }
     )
