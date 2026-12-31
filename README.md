@@ -4,9 +4,9 @@ Did an e-mail campaign actually change customer behaviour? Which e-mail worked b
 
 This project analyses a **randomised e-mail experiment with 64,000 customers** end to end: test health checks, A/B/n statistics, incrementality, segment-level effects, power analysis, uplift modelling and customer segmentation. It ends in an interactive **Streamlit app**.
 
-**Live demo:** _add your Streamlit Cloud link here_
+**Live app:** [nur-email-campaign.streamlit.app](https://nur-email-campaign.streamlit.app)
 
-![Lift with confidence intervals](reports/figures/lift_ci.png)
+[![The Streamlit app: summary page](reports/figures/app_summary.png)](https://nur-email-campaign.streamlit.app)
 
 ## The experiment
 
@@ -35,12 +35,49 @@ Data: Kevin Hillstrom, *MineThatData E-Mail Analytics and Data Mining Challenge*
 
 ## Key findings
 
-_Run the notebook, then summarise the results here in 3–5 bullet points, for example:_
+**1. Both e-mails worked, and the Mens E-Mail worked best.** Per 10,000 e-mails, compared with sending nothing:
 
-- Which e-mail drove the biggest lift in visits, conversions and spend, with confidence intervals.
-- Which customer groups responded most.
-- How much of the effect we keep by e-mailing only the top X% by predicted uplift.
-- How many customers the next test would need to detect a realistic conversion lift.
+| | Extra visits | Extra purchases | Extra revenue (95% CI) |
+| --- | --- | --- | --- |
+| Mens E-Mail | 766 | 68 | $7,698 ($4,851 to $10,545) |
+| Womens E-Mail | 452 | 31 | $4,244 ($1,690 to $6,799) |
+
+![Lift in visit and conversion rate with 95% confidence intervals](reports/figures/lift_ci.png)
+
+**2. The Womens E-Mail depends on what people buy.** It raised visits by 7.4 points among womenswear buyers, but by only 1.1 points among customers who had bought only menswear. The Mens E-Mail worked about equally well for both.
+
+![Visit lift by product line bought last year](reports/figures/lift_by_product_line.png)
+
+**3. Targeting helps for one e-mail and not the other.** E-mailing only the top half of customers by predicted uplift kept about 75% of the Womens E-Mail's extra visits, on average over ten train/test splits. For the Mens E-Mail it kept about 52%, which is no better than choosing at random.
+
+![Targeting results for both e-mails on ten train/test splits](reports/figures/targeting_by_email.png)
+
+**4. The test was large enough.** The groups were balanced (sample ratio check p = 0.90), and the test could detect a change of 0.21 points in the purchase rate.
+
+## What I would do next
+
+Send the Mens E-Mail by default, and the Womens E-Mail to womenswear buyers. Then test that mix against sending the Mens E-Mail to everyone, with about 26,000 customers per group to detect a 0.2-point change in purchases.
+
+## Limits
+
+- The data is from 2008 and covers one retailer, one campaign and two weeks.
+- The product-line and targeting results came from exploring the data, so they need a new test before being used at scale.
+
+## Inside the app
+
+The app has seven tabs, and the results update with the filters on the left (channel, area, customer type, months since last purchase).
+
+**Overview:** what each group received and how it behaved.
+
+![The app: overview tab](reports/figures/app_overview.png)
+
+**A/B results:** lift with 95% confidence intervals, and the effect per 10,000 e-mails.
+
+![The app: A/B results tab](reports/figures/app_ab_results.png)
+
+**Customer segments:** groups of similar customers, and how each group responded.
+
+![The app: customer segments tab](reports/figures/app_customer_segments.png)
 
 ## Project structure
 
