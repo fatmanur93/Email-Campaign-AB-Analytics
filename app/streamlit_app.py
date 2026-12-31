@@ -33,7 +33,7 @@ px.defaults.height = 380
 render_html(
     """
     <style>
-    .block-container {padding-top: 1.4rem; max-width: 1250px;}
+    .block-container {padding-top: 4rem; max-width: 1250px;}
     .hero {display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; align-items: center;
            background: linear-gradient(120deg, #1b2559 0%, #23407e 45%, #12b5a5 130%);
            color: white; padding: 26px 32px; border-radius: 22px; margin-bottom: 18px;
@@ -265,14 +265,14 @@ with tabs[0]:
             fig.add_trace(go.Indicator(
                 mode="number+gauge",
                 value=float(lifts[t][metric]["abs_lift"] * fmt),
-                number={"suffix": " pp" if fmt == 100 else "", "prefix": "$" if fmt == 1 else "", "valueformat": ".2f", "font": {"size": 26, "color": COLORS[t]}},
+                number={"suffix": " pp" if fmt == 100 else "", "prefix": "$" if fmt == 1 else "", "valueformat": ".2f", "font": {"size": 15, "color": COLORS[t]}},
                 title={"text": t.replace(" E-Mail", ""), "font": {"size": 13}},
                 gauge={
                     "shape": "bullet",
                     "axis": {"range": [0, float(max(lifts[x][metric]["ci_high"] for x in data.TREATMENTS) * fmt * 1.15)]},
                     "bar": {"color": COLORS[t]},
                 },
-                domain={"x": [0.25, 1], "y": [0.6 - i * 0.5, 0.9 - i * 0.5]},
+                domain={"x": [0.22, 1], "y": [0.6 - i * 0.5, 0.9 - i * 0.5]},
             ))
         fig.update_layout(title=title, height=230, margin=dict(l=10, r=10, t=50, b=10))
         col.plotly_chart(fig, width="stretch")
@@ -347,7 +347,7 @@ with tabs[0]:
     render_html(
         f"""
         <div class="reco"><b>📣 Recommendation:</b> send the <b>{winner}</b> as the default campaign, focus first on the
-        <b>{best_seg[1]}</b> {best_seg[0]} group, and use the uplift model (Uplift targeting tab) to skip customers who would act anyway.
+        <b>{best_seg[1]}</b> {best_seg[0]} group, and check the Uplift targeting tab before sending to fewer customers: the model must beat random targeting first.
         Next, test a new subject line or offer with the Test planner to make sure the sample is big enough.</div>
         """
     )
@@ -597,8 +597,8 @@ with tabs[3]:
 with tabs[4]:
     st.markdown(
         "An **uplift model** (T-learner, gradient boosting) predicts how much the e-mail changes each "
-        "customer's chance to act. Targeting the highest-uplift customers first gets most of the effect "
-        "with fewer e-mails."
+        "customer's chance to act. If the model line sits clearly above random targeting, we can e-mail "
+        "fewer customers and keep most of the effect. If it does not, the ranking should not be used."
     )
     c1, c2 = st.columns(2)
     u_t = c1.selectbox("E-mail", data.TREATMENTS, key="up_t")
